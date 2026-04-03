@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ai-brain-chatbot
+    runtime: docker
+    plan: free
+    repo: https://github.com/YOUR_USERNAME/ai-brain-chatbot
+    region: frankfurt
+    envVars:
+      - key: DATABASE_URL
+        value: file:/data/ai-brain.db
+      - key: NODE_ENV
+        value: production
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1

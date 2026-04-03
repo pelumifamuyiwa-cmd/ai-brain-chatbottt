@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model KnowledgeEntry {
+  id          String   @id @default(cuid())
+  question    String
+  answer      String
+  category    String   @default("general")
+  keywords    String
+  pattern     String?
+  priority    Int      @default(5)
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  title     String    @default("New Chat")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  confidence     Float?
+  matchedEntryId String?
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model AISetting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model ChatLog {
+  id          String   @id @default(cuid())
+  userMessage String
+  aiResponse  String
+  confidence  Float?
+  category    String?
+  timestamp   DateTime @default(now())
+}
+
+model CodeProject {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  files       CodeFile[]
+}
+
+model CodeFile {
+  id          String      @id @default(cuid())
+  projectId   String
+  fileName    String
+  filePath    String      @default("/")
+  content     String
+  language    String
+  fileSize    Int
+  createdAt   DateTime    @default(now())
+  project     CodeProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
